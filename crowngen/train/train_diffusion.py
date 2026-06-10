@@ -50,6 +50,8 @@ def parse_args():
     parser.add_argument('--diffusion_ckpt', type=str, default=None,
                         help='Stage 1 체크포인트 (Stage 2에서 이어서 학습 시)')
     parser.add_argument('--wandb', action='store_true')
+    parser.add_argument('--batch_size', type=int, default=None,
+                        help='Batch size per GPU (config 파일 오버라이드)')
     return parser.parse_args()
 
 
@@ -238,7 +240,7 @@ def main():
     )
 
     # DataLoader with DistributedSampler
-    bs_per_gpu = config['training'][f'stage{args.stage}']['batch_size']
+    bs_per_gpu = args.batch_size or config['training'][f'stage{args.stage}']['batch_size']
     num_workers = config['training'].get('num_workers', 4)
 
     if is_ddp:
